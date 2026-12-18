@@ -26,7 +26,7 @@ Sitio estático en un solo archivo (`web/index.html`: HTML + CSS + JS), publicad
 El sitio se diseña afuera y llega como zip o carpeta que reemplaza el contenido de `web/`. Al aplicar una:
 
 - Comparar primero (`diff -rq <carpeta> web`); ya pasó que el zip "nuevo" era idéntico a lo publicado.
-- Conservar `web/.assetsignore`, `web/robots.txt`, `web/_headers`, la línea **Deploy** de `web/README.md`, y el favicon (`web/apple-touch-icon.png` más sus dos `<link>` en el `<head>` de `index.html`); el export no los trae.
+- Conservar `web/.assetsignore`, `web/robots.txt`, `web/_headers`, la línea **Deploy** de `web/README.md`, el favicon (`web/apple-touch-icon.png` más sus dos `<link>` en el `<head>` de `index.html`) y el link a Instagram del `<footer>` con sus dos reglas `footer a`; el export no los trae.
 - Borrar la carpeta o zip de origen después de aplicarla.
 - El código con `window.claude` es de la vista previa donde se diseña; no quitarlo.
 
