@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS comentarios (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre TEXT NOT NULL,
+  comentario TEXT NOT NULL,
+  creado TEXT NOT NULL
+);

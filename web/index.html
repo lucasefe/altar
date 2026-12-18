@@ -286,6 +286,19 @@ if(open&&!pop.firstChild){if(/^[A-Za-z0-9]+$/.test(id)){const f=document.createE
 .rec-count{text-align:center;color:var(--soft);margin:6px 0 0;font-size:15px}
 @media(max-width:600px){.book{grid-template-columns:minmax(0,1fr)}.rb{display:none}.pg img{height:auto;max-height:78vh}}
 @media(max-width:760px){.view{grid-template-columns:minmax(0,1fr)}.sheet{max-width:220px;order:-1}}
+/* dejar un comentario */
+.view.com{display:block;max-width:760px}
+.view.com[hidden]{display:none}
+.cform{display:grid;gap:16px;justify-items:start}
+.cform label{display:grid;gap:6px;width:100%;font-weight:600;color:var(--vfg)}
+.cform input,.cform textarea{width:100%;padding:10px 12px;border:1.5px solid var(--vfg);border-radius:8px;background:var(--paper2);color:#2a0d12;font:inherit;font-weight:400}
+.cform textarea{resize:vertical;min-height:110px}
+.cform .tag{margin:0;min-height:1.5em}
+.clist{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:14px}
+.clist li{background:var(--paper2);color:#2a0d12;border-radius:10px;padding:16px 18px;box-shadow:0 6px 14px #0002}
+.clist b{font-family:Gloock,Georgia,serif;font-weight:400;font-size:20px}
+.clist time{margin-left:10px;font-size:13px;opacity:.7}
+#views[data-v] .view .clist p{margin:6px 0 0;max-width:none;color:#2a0d12;white-space:pre-line;overflow-wrap:anywhere}
 </style>
 <div id="views" class="velvet"></div>
 
@@ -416,6 +429,41 @@ async function openPDF(){
   pages.addEventListener('scroll',upd,{passive:true});
   addEventListener('keydown',e=>{if(rec.hidden)return;if(e.key==='ArrowRight'){e.preventDefault();go(cur()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur()-1)}});
   upd();
+}
+
+/* dejar un comentario: libro de visitas. Backend en src/worker.js (D1 + Turnstile); todo se carga recién al abrir la sección */
+{
+  const SITEKEY='0x4AAAAAAG1457zt8Bx5uhzK',API='/api/comentarios';
+  const v=$('v-comentario');
+  v.classList.add('com');
+  v.innerHTML=`<div class="ehead"><div><h2>Dejar un comentario</h2><p>Un lugar para contar qué te salió, qué te pareció o qué te gustaría encontrar acá.</p></div><button class="back" data-back>← Volver al inicio</button></div>
+  <form class="cform" id="cForm"><label>Nombre<input name="nombre" required maxlength="40" autocomplete="name"></label><label>Comentario<textarea name="comentario" required maxlength="1000" rows="4"></textarea></label><div id="cTs"></div><button class="pdf" type="submit" style="border:0;cursor:pointer">Enviar</button><p class="tag" id="cMsg" role="status"></p></form>
+  <ul class="clist" id="cList" aria-label="Comentarios"></ul>`;
+  const form=$('cForm'),list=$('cList'),msg=$('cMsg'),btn=form.querySelector('button');
+  let ts=null,started=false;
+  /* textContent, nunca innerHTML: lo que escribe la gente no se interpreta como HTML */
+  const item=c=>{const li=document.createElement('li'),b=document.createElement('b'),t=document.createElement('time'),p=document.createElement('p');b.textContent=c.nombre;t.textContent=new Date(c.creado).toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});p.textContent=c.comentario;li.append(b,t,p);return li};
+  const start=()=>{
+    if(started||location.hash!=='#comentario')return;started=true;
+    fetch(API).then(r=>r.json()).then(d=>list.replaceChildren(...d.map(item))).catch(()=>{msg.textContent='No pudimos cargar los comentarios.'});
+    const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.onload=()=>{ts=turnstile.render('#cTs',{sitekey:SITEKEY,language:'es'})};
+    document.head.appendChild(s);
+  };
+  addEventListener('hashchange',start);start();
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const token=ts!==null&&window.turnstile?turnstile.getResponse(ts):'';
+    if(!token){msg.textContent='Esperá un segundo a que termine la verificación y probá de nuevo.';return}
+    btn.disabled=true;msg.textContent='Enviando…';
+    try{
+      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:form.nombre.value,comentario:form.comentario.value,token})});
+      const d=await r.json().catch(()=>({}));
+      if(r.ok){list.prepend(item(d));form.reset();msg.textContent='¡Gracias! Tu comentario ya está publicado.'}
+      else msg.textContent=d.error||'No se pudo enviar. Probá de nuevo.';
+    }catch(err){msg.textContent='No se pudo enviar. Probá de nuevo.'}
+    btn.disabled=false;turnstile.reset(ts);
+  });
 }
 
 /* entender una carta: las 22 cartas a la vista; hover muestra el nombre en francés, click abre la interpretación */
