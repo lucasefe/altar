@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Altar para siempre</title>
-<meta name="claude:search" content="Portada de Altar para siempre, una web de tarot cuyo menú principal es un adivinador de papel animado, el juego plegado de la escuela, apoyado sobre un mantel crema con rayas rosas pintadas a mano, con velas y cartas. Tocás una de sus cuatro solapas, el papel se abre y se cierra, se aplana y despliega una solapa que te lleva a sacar una carta, entender una carta, consultar el recetario o dejar un comentario. Paleta fauvista: cielo verde oliva con estrellas de ocho puntas y lunas de glitter dorado en relieve, y colinas lavanda, limón, bermellón, turquesa y naranja.">
+<meta name="claude:search" content="Portada de Altar para siempre, una web de tarot cuyo menú principal es un adivinador de papel animado, el juego plegado de la escuela, apoyado sobre un mantel crema con rayas rosas pintadas a mano, con velas y cartas. Tocás una de sus cuatro solapas, el papel se abre y se cierra, se aplana y despliega una solapa que te lleva a sacar una carta, entender una carta o consultar el recetario; la cuarta, Extraño Altar, responde con un mensaje. Paleta fauvista: cielo verde oliva con estrellas de ocho puntas y lunas de glitter dorado en relieve, y colinas lavanda, limón, bermellón, turquesa y naranja.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@300;400&family=Gloock&family=Karla:wght@400;600&display=swap" rel="stylesheet">
@@ -35,6 +35,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 .logo{display:inline-flex;align-items:baseline;gap:10px}
 .logo span{font-size:clamp(16px,2.6vw,20px)}
 .logo .mark{height:clamp(30px,5vw,40px);width:auto;display:block;translate:0 4.6%}
+@media(max-width:600px){.logo{flex-direction:column;align-items:flex-start;gap:5px}.logo .mark{translate:none}.player{top:0}}
 .player{position:relative;flex:none;top:clamp(3px,.6vw,5px)}
 .player>button{height:clamp(30px,5vw,40px);display:flex;align-items:center;gap:10px;padding:0 4px 0 0;border:0;background:none;cursor:pointer;color:#fff;font-family:"Helvetica Neue",Inter,Helvetica,Arial,sans-serif;font-weight:300;font-size:clamp(13px,2vw,16px);line-height:1;white-space:nowrap}
 .player>button i{height:100%;aspect-ratio:1;border-radius:50%;background:#1db954;position:relative;flex:none}
@@ -228,6 +229,8 @@ if(open&&!pop.firstChild){if(/^[A-Za-z0-9]+$/.test(id)){const f=document.createE
 .ec:hover,.ec:focus-visible{transform:translateY(-6px) rotate(-1deg)}
 .ec:hover .frn,.ec:focus-visible .frn{opacity:1;transform:none}
 @media(max-width:600px){.grid22{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}.ec .frn{font-size:12px}}
+.ehead .tc{display:none}
+@media(hover:none){.ehead .hv{display:none}.ehead .tc{display:inline}}
 @media(hover:none){.ec .frn{opacity:1;transform:none;position:static;background:none;color:var(--vfg);padding:6px 0 0}}
 .edlg{position:fixed;inset:0;z-index:60;background:#14060acc;display:grid;place-items:center;padding:16px}
 .edlg[hidden]{display:none}
@@ -286,19 +289,6 @@ if(open&&!pop.firstChild){if(/^[A-Za-z0-9]+$/.test(id)){const f=document.createE
 .rec-count{text-align:center;color:var(--soft);margin:6px 0 0;font-size:15px}
 @media(max-width:600px){.book{grid-template-columns:minmax(0,1fr)}.rb{display:none}.pg img{height:auto;max-height:78vh}}
 @media(max-width:760px){.view{grid-template-columns:minmax(0,1fr)}.sheet{max-width:220px;order:-1}}
-/* dejar un comentario */
-.view.com{display:block;max-width:760px}
-.view.com[hidden]{display:none}
-.cform{display:grid;gap:16px;justify-items:start}
-.cform label{display:grid;gap:6px;width:100%;font-weight:600;color:var(--vfg)}
-.cform input,.cform textarea{width:100%;padding:10px 12px;border:1.5px solid var(--vfg);border-radius:8px;background:var(--paper2);color:#2a0d12;font:inherit;font-weight:400}
-.cform textarea{resize:vertical;min-height:110px}
-.cform .tag{margin:0;min-height:1.5em}
-.clist{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:14px}
-.clist li{background:var(--paper2);color:#2a0d12;border-radius:10px;padding:16px 18px;box-shadow:0 6px 14px #0002}
-.clist b{font-family:Gloock,Georgia,serif;font-weight:400;font-size:20px}
-.clist time{margin-left:10px;font-size:13px;opacity:.7}
-#views[data-v] .view .clist p{margin:6px 0 0;max-width:none;color:#2a0d12;white-space:pre-line;overflow-wrap:anywhere}
 </style>
 <div id="views" class="velvet"></div>
 
@@ -321,7 +311,8 @@ const svgIcon=id=>`<svg viewBox="0 0 48 48">${icons[id]}</svg>`;
 const opts=[
   {id:'sacar',sx:-1,sy:-1,dir:'t',lines:['Quiero sacar','una carta'],emo:'🪄',label:'Quiero sacar una carta',word:'carta',title:'Sacar una carta',text:'Acá vas a mezclar el mazo, cortar y dar vuelta una carta al azar, con su lectura para hoy.'},
   {id:'entender',sx:1,sy:-1,dir:'r',lines:['Quiero entender','una carta'],emo:'🔮',label:'Quiero entender una carta',word:'signo',title:'Entender una carta',text:'Buscá una carta que ya te salió y leé qué significa, derecha e invertida, y con qué otras se lleva.'},
-  {id:'comentario',sx:1,sy:1,dir:'b',lines:['Quiero dejar','un comentario'],emo:'💌',label:'Quiero dejar un comentario',word:'mensaje',title:'Dejar un comentario',text:'Un lugar para contar qué te salió, qué te pareció o qué te gustaría encontrar acá.'},
+  /* stay: no lleva a ninguna sección; el adivinador se abre, muestra el mensaje y se vuelve a cerrar */
+  {id:'extrano',sx:1,sy:1,dir:'b',lines:['Extraño','Altar'],emo:'❤️‍🩹',label:'Extraño Altar',title:'Nosotros también 🫂',stay:true},
   {id:'recetario',sx:-1,sy:1,dir:'l',lines:['Quiero consultar','el recetario'],emo:'👩🏼‍🍳',label:'Quiero consultar el recetario',word:'poción',title:'El recetario',text:'Recetas y rituales para acompañar cada carta: qué preparar, qué encender, qué escribir.'}
 ];
 const $=id=>document.getElementById(id);
@@ -400,7 +391,7 @@ const labPos={t:[50,23],r:[77,50],b:[50,77],l:[23,50]};
 flat.innerHTML=opts.map(o=>`<div class="u ${o.dir}"><div style="left:${labPos[o.dir][0]}%;top:${labPos[o.dir][1]}%">${o.title}</div></div>`).join('')
   +opts.map((o,i)=>`<div class="ft ${o.dir}" data-dir="${o.dir}"><div class="fr">${nums[o.dir].map((p,j)=>`<span style="left:${p[0]}%;top:${p[1]}%">${i*2+j+1}</span>`).join('')}</div><div class="bk"></div></div>`).join('');
 
-views.innerHTML=opts.map(o=>`<section class="view" id="v-${o.id}" hidden><div><h2>${o.title}</h2><p>${o.text}</p><p class="tag">Sección provisoria: la armamos en el próximo paso.</p><button class="back" data-back>← Volver al inicio</button></div><div class="sheet">${svgIcon(o.id)}</div></section>`).join('');
+views.innerHTML=opts.filter(o=>!o.stay).map(o=>`<section class="view" id="v-${o.id}" hidden><div><h2>${o.title}</h2><p>${o.text}</p><p class="tag">Sección provisoria: la armamos en el próximo paso.</p><button class="back" data-back>← Volver al inicio</button></div><div class="sheet">${svgIcon(o.id)}</div></section>`).join('');
 
 /* recetario: la opción lleva directo al PDF. #recetario queda como respaldo con el link de descarga. */
 const PDF='recetario/El-recetario-de-Altar.pdf';
@@ -431,41 +422,6 @@ async function openPDF(){
   upd();
 }
 
-/* dejar un comentario: libro de visitas. Backend en src/worker.js (D1 + Turnstile); todo se carga recién al abrir la sección */
-{
-  const SITEKEY='0x4AAAAAAG1457zt8Bx5uhzK',API='/api/comentarios';
-  const v=$('v-comentario');
-  v.classList.add('com');
-  v.innerHTML=`<div class="ehead"><div><h2>Dejar un comentario</h2><p>Un lugar para contar qué te salió, qué te pareció o qué te gustaría encontrar acá.</p></div><button class="back" data-back>← Volver al inicio</button></div>
-  <form class="cform" id="cForm"><label>Nombre<input name="nombre" required maxlength="40" autocomplete="name"></label><label>Comentario<textarea name="comentario" required maxlength="1000" rows="4"></textarea></label><div id="cTs"></div><button class="pdf" type="submit" style="border:0;cursor:pointer">Enviar</button><p class="tag" id="cMsg" role="status"></p></form>
-  <ul class="clist" id="cList" aria-label="Comentarios"></ul>`;
-  const form=$('cForm'),list=$('cList'),msg=$('cMsg'),btn=form.querySelector('button');
-  let ts=null,started=false;
-  /* textContent, nunca innerHTML: lo que escribe la gente no se interpreta como HTML */
-  const item=c=>{const li=document.createElement('li'),b=document.createElement('b'),t=document.createElement('time'),p=document.createElement('p');b.textContent=c.nombre;t.textContent=new Date(c.creado).toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});p.textContent=c.comentario;li.append(b,t,p);return li};
-  const start=()=>{
-    if(started||location.hash!=='#comentario')return;started=true;
-    fetch(API).then(r=>r.json()).then(d=>list.replaceChildren(...d.map(item))).catch(()=>{msg.textContent='No pudimos cargar los comentarios.'});
-    const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    s.onload=()=>{ts=turnstile.render('#cTs',{sitekey:SITEKEY,language:'es'})};
-    document.head.appendChild(s);
-  };
-  addEventListener('hashchange',start);start();
-  form.addEventListener('submit',async e=>{
-    e.preventDefault();
-    const token=ts!==null&&window.turnstile?turnstile.getResponse(ts):'';
-    if(!token){msg.textContent='Esperá un segundo a que termine la verificación y probá de nuevo.';return}
-    btn.disabled=true;msg.textContent='Enviando…';
-    try{
-      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:form.nombre.value,comentario:form.comentario.value,token})});
-      const d=await r.json().catch(()=>({}));
-      if(r.ok){list.prepend(item(d));form.reset();msg.textContent='¡Gracias! Tu comentario ya está publicado.'}
-      else msg.textContent=d.error||'No se pudo enviar. Probá de nuevo.';
-    }catch(err){msg.textContent='No se pudo enviar. Probá de nuevo.'}
-    btn.disabled=false;turnstile.reset(ts);
-  });
-}
-
 /* entender una carta: las 22 cartas a la vista; hover muestra el nombre en francés, click abre la interpretación */
 {
   const L=[['00-le-mat','0','Le Mat','El Loco'],['01-le-bateleur','I','Le Bateleur','El Mago'],['02-la-papesse','II','La Papesse','La Papisa'],['03-l-imperatrice','III','L’Impératrice','La Emperatriz'],['04-l-empereur','IIII','L’Empereur','El Emperador'],['05-le-pape','V','Le Pape','El Papa'],['06-l-amoureux','VI','L’Amoureux','El Enamorado'],['07-le-chariot','VII','Le Chariot','El Carro'],['08-la-justice','VIII','La Justice','La Justicia'],['09-l-ermite','VIIII','L’Hermite','El Ermitaño'],['10-la-roue-de-fortune','X','La Roue de Fortune','La Rueda de la Fortuna'],['11-la-force','XI','La Force','La Fuerza'],['12-le-pendu','XII','Le Pendu','El Colgado'],['13-la-mort','XIII','La Mort','El Arcano sin nombre'],['14-temperance','XIIII','Tempérance','La Templanza'],['15-le-diable','XV','Le Diable','El Diablo'],['16-la-maison-dieu','XVI','La Maison Dieu','La Torre'],['17-l-etoile','XVII','L’Étoile','La Estrella'],['18-la-lune','XVIII','La Lune','La Luna'],['19-le-soleil','XVIIII','Le Soleil','El Sol'],['20-le-jugement','XX','Le Jugement','El Juicio'],['21-le-monde','XXI','Le Monde','El Mundo']];
@@ -473,7 +429,7 @@ async function openPDF(){
   fetch('cartas/interpretaciones-2.json').then(r=>r.json()).then(d=>{TX=d}).catch(()=>{});
   const v=$('v-entender');
   v.classList.add('ent');
-  v.innerHTML=`<div class="ehead"><div><h2>Entender una carta</h2><p>Pasá por encima de una carta para ver su nombre y tocala para leer qué significa.</p></div><button class="back" data-back>← Volver al inicio</button></div>
+  v.innerHTML=`<div class="ehead"><div><h2>Entender una carta</h2><p><span class="hv">Pasá por encima de una carta para ver su nombre y tocala para leer qué significa.</span><span class="tc">Tocá una carta para leer qué significa.</span></p></div><button class="back" data-back>← Volver al inicio</button></div>
   <p class="credit" style="margin:0 0 18px;font-size:15px;opacity:1">Textos de María Punta Raffo</p><div class="grid22" id="grid22">${L.map((c,i)=>`<button class="ec" type="button" data-i="${i}" aria-label="${c[1]} · ${c[3]}"><img src="cartas-cbd/${c[0]}.jpg" alt="" loading="lazy"><span class="frn">${c[3]}</span></button>`).join('')}</div>
   <p class="credit" style="font-size:12px;margin-top:28px">Cartas: CBD Tarot de Marseille, restauración de Yoav Ben-Dov (2010) del mazo de Nicolas Conver (1760). Licencia CC BY-NC-SA 3.0.</p>
   <div class="edlg" id="eDlg" hidden><div class="ebox" role="dialog" aria-modal="true" aria-labelledby="eTitle"><button class="ex" id="eClose" type="button" aria-label="Cerrar">×</button><img id="eImg" alt=""><div><small id="eNum"></small><h3 id="eTitle"></h3><p class="esp" id="eEs"></p><p class="cmean" id="eTxt"></p><div class="enav"><button type="button" id="ePrev">‹ Anterior</button><button type="button" id="eNext">Siguiente ›</button></div></div></div></div>`;
@@ -497,7 +453,7 @@ async function openPDF(){
   fetch('cartas/interpretaciones-2.json').then(r=>r.json()).then(d=>{MEAN=d}).catch(()=>{});
   const v=$('v-sacar');
   v.classList.add('draw');
-  v.innerHTML=`<div class="dtext"><h2>Sacar una carta</h2><p>Pensá en tu pregunta, respirá y sacá una carta de los 22 arcanos mayores del Tarot de Marsella.</p><p class="cname" id="cName" aria-live="polite"></p><p class="cmean" id="cMean"></p><div class="acts"><button class="pdf" id="drawBtn" type="button" style="border:0;cursor:pointer">Barajar y sacar</button><button class="back" data-back>← Volver al inicio</button></div><p class="credit">Cartas: CBD Tarot de Marseille, restauración de Yoav Ben-Dov (2010) del mazo de Nicolas Conver (1760). Licencia CC BY-NC-SA 3.0.</p></div>
+  v.innerHTML=`<div class="dtext"><h2>Sacar una carta</h2><p>Pensá en tu pregunta, respirá y sacá una carta de los 22 arcanos mayores del Tarot de Marsella.</p><p class="cname" id="cName" aria-live="polite"></p><p class="cmean" id="cMean"></p><div class="acts"><button class="pdf" id="drawBtn" type="button" style="border:0;cursor:pointer">Barajar y sacar</button><button class="back" data-back>← Volver al inicio</button></div><p class="credit">Textos: María Punta Raffo</p><p class="credit" style="margin-top:4px">Cartas: CBD Tarot de Marseille, restauración de Yoav Ben-Dov (2010) del mazo de Nicolas Conver (1760). Licencia CC BY-NC-SA 3.0.</p></div>
   <div class="tbl" id="tbl"><div class="deck"><i></i><i></i><i></i></div><div class="c3d" id="c3d"><div class="cb"></div><div class="cf"><img id="cImg" alt=""></div></div></div>`;
   const btn=$('drawBtn'),tbl=$('tbl'),c3d=$('c3d'),img=$('cImg'),nm=$('cName');
   const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -541,12 +497,13 @@ async function quick(m){mode=m;await tween(1,110);await wait(140);await tween(0,
 async function choose(id){
   if(busy)return;
   const o=opts.find(x=>x.id===id);
-  if(still.matches){location.hash=id;return}
+  if(still.matches&&!o.stay){location.hash=id;return}
   busy=true;svg.classList.add('busy');render();
-  for(const m of ['x','y'])await quick(m);
+  if(!still.matches)for(const m of ['x','y'])await quick(m);
   svg.style.opacity=0;flat.classList.add('show');
   await wait(260);
   flat.querySelector(`.ft[data-dir="${o.dir}"]`).classList.add('open');
+  if(o.stay){await wait(2600);reset();return}
   await wait(650);
   location.hash=id;
 }
@@ -559,9 +516,9 @@ function reset(){
 }
 function route(){
   const id=location.hash.slice(1);
-  const known=opts.some(o=>o.id===id);
+  const known=opts.some(o=>o.id===id&&!o.stay);
   home.hidden=known;
-  opts.forEach(o=>$('v-'+o.id).hidden=o.id!==id);
+  opts.filter(o=>!o.stay).forEach(o=>$('v-'+o.id).hidden=o.id!==id);
   views.dataset.v=known?id:'';
   if(!known)reset();
   scrollTo(0,0);

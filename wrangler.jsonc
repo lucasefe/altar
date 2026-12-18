@@ -1,9 +1,5 @@
 {
   "name": "altar",
-  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./web" },
-  "d1_databases": [
-    { "binding": "DB", "database_name": "altar", "database_id": "78b9a6ce-fb33-4231-b083-b43c16df1401" }
-  ]
+  "assets": { "directory": "./web" }
 }
