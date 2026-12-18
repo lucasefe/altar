@@ -9,7 +9,12 @@ Sitio estático en un solo archivo (`web/index.html`: HTML + CSS + JS), publicad
 - Un deploy tarda ~30 s en propagarse: justo después conviven respuestas de la versión vieja y la nueva. Esperar antes de verificar.
 - Verificación: `curl -s https://altar.lucasefe.workers.dev/ | cmp - web/index.html`.
 - Límite de Cloudflare: 25 MiB (26.214.400 bytes) por archivo. `web/recetario/El-recetario-de-Altar.pdf` pesa 25.666.840; si crece un 2 % el deploy falla.
-- Dominio propio pendiente: cuando exista, va en `routes` de `wrangler.jsonc` con `custom_domain: true`.
+- Dominio propio pendiente: cuando exista, va en `routes` de `wrangler.jsonc` con `custom_domain: true`. En ese momento poner también `"workers_dev": false` y activar en la zona Bot Fight Mode y el bloqueo de bots de IA: esas protecciones no aplican a `workers.dev`, que quedaría como puerta de atrás.
+
+## Bots y abuso
+
+- El sitio no debe indexarse ni crawlearse: `web/robots.txt` bloquea todo y `web/_headers` manda `X-Robots-Tag: noindex` en cada respuesta. Es a propósito; no "arreglarlo" por SEO.
+- No agregar un Worker para filtrar bots: hoy los assets se sirven gratis y sin límite; con un Worker delante, cada pedido cuenta contra la cuota gratuita y un bot podría tumbar el sitio agotándola.
 
 ## Qué es público
 
@@ -21,7 +26,7 @@ Sitio estático en un solo archivo (`web/index.html`: HTML + CSS + JS), publicad
 El sitio se diseña afuera y llega como zip o carpeta que reemplaza el contenido de `web/`. Al aplicar una:
 
 - Comparar primero (`diff -rq <carpeta> web`); ya pasó que el zip "nuevo" era idéntico a lo publicado.
-- Conservar `web/.assetsignore`, la línea **Deploy** de `web/README.md`, y el favicon (`web/apple-touch-icon.png` más sus dos `<link>` en el `<head>` de `index.html`); el export no los trae.
+- Conservar `web/.assetsignore`, `web/robots.txt`, `web/_headers`, la línea **Deploy** de `web/README.md`, y el favicon (`web/apple-touch-icon.png` más sus dos `<link>` en el `<head>` de `index.html`); el export no los trae.
 - Borrar la carpeta o zip de origen después de aplicarla.
 - El código con `window.claude` es de la vista previa donde se diseña; no quitarlo.
 
